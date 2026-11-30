@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Километраж от склада до города для грузового автомобиля. Маршрут в одну сторону.">
+  <title>Километраж · грузовой маршрут</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="data.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main>
+    <header><a class="brand" href="./" aria-label="Километраж, главная"><span>КИЛОМЕТРАЖ</span></a></header>
+    <div class="intro"><h1>Сколько километров<br>до точки доставки?</h1><p>Выберите направление. Получите расстояние по дорогам в одну сторону.</p></div>
+    <div class="layout">
+      <form id="route-form" class="card" novalidate>
+        <h2>Ваш маршрут</h2>
+        <div class="field"><label for="origin">Откуда <span>склад отправления</span></label><select id="origin" aria-describedby="origin-info"></select><p class="hint" id="origin-info"></p></div>
+        <div class="field"><label for="search">Куда <span>город назначения</span></label><input id="search" type="search" placeholder="Найти город или регион" autocomplete="off" aria-controls="city" aria-describedby="search-info"><p class="hint" id="search-info">Поиск не зависит от регистра и е/ё. Выберите город в списке ниже.</p><label class="sr-only" for="city">Город и регион</label><select id="city" aria-describedby="city-info"></select><p class="hint" id="city-info"></p></div>
+        <details id="custom"><summary>Свои координаты</summary><p class="hint">Для точного адреса или точки вне списка. Широта и долгота в десятичных градусах. Включённые координаты заменяют выбранную точку.</p>
+          <fieldset><legend><label><input id="custom-origin" type="checkbox"> Своя точка отправления</label></legend><div class="coords"><label>Широта<input id="origin-lat" inputmode="decimal" placeholder="54.63431"></label><label>Долгота<input id="origin-lon" inputmode="decimal" placeholder="39.66824"></label></div></fieldset>
+          <fieldset><legend><label><input id="custom-city" type="checkbox"> Своя точка назначения</label></legend><div class="coords"><label>Широта<input id="city-lat" inputmode="decimal" placeholder="57.58888"></label><label>Долгота<input id="city-lon" inputmode="decimal" placeholder="34.59156"></label></div></fieldset>
+        </details>
+        <div class="truck"><div><strong>Грузовик · 38 т</strong><p>16,5 × 2,55 × 4 м · 10 т на ось<br>Кратчайший доступный путь · без паромов</p></div></div>
+        <button id="calculate" type="submit">Рассчитать километраж</button>
+        <p class="hint">Новые маршруты рассчитываются через интернет только по этой кнопке.</p>
+      </form>
+      <section class="card result" aria-labelledby="result-title" aria-busy="false" id="result">
+        <p class="eyebrow" id="result-title">РАССТОЯНИЕ В ОДНУ СТОРОНУ</p>
+        <div class="distance"><span id="km">—</span><span id="unit" hidden>км</span></div>
+        <p id="route-name" class="route-name"></p>
+        <p id="status" role="status" aria-live="polite" aria-atomic="true"></p>
+        <div id="notes" class="notes"></div>
+        <a id="maps" class="map-link" target="_blank" rel="noopener noreferrer" hidden>Открыть направление на Яндекс Картах — включите грузовик &gt;12 т</a>
+        <p class="hint map-hint">На Яндекс Картах включите грузовой маршрут &gt;12 т и задайте параметры автомобиля. Карты могут предложить другой путь. Ограничения и подъезд к воротам проверьте перед поездкой.</p>
+      </section>
+    </div>
+    <footer><p>Маршрутизация: <a href="https://routing.openstreetmap.de/" target="_blank" rel="noopener noreferrer">FOSSGIS / Valhalla</a> · Дороги: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a></p><p>Координаты городов адаптированы из <a href="https://github.com/hflabs/city" target="_blank" rel="noopener noreferrer">HFLabs / DaData</a>, лицензия <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>. Склады: OpenStreetMap / Яндекс. Расстояние ориентировочное, обычно до центра города.</p></footer>
+    <noscript><p class="notes">Включите JavaScript для выбора направления и расчёта. Данные четырёх проверенных направлений доступны в файле data.js.</p></noscript>
+  </main>
+</body>
+</html>
