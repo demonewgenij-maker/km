@@ -114,7 +114,7 @@
       const response = await fetch('https://valhalla1.openstreetmap.de/route', {
         method: 'POST', signal: controller.signal,
         headers: { 'Content-Type': 'application/json', 'X-Client-Id': 'demonewgenij-maker.github.io/km' },
-        body: JSON.stringify({ locations: [{ lat: origin.lat, lon: origin.lon }, { lat: city.lat, lon: city.lon }], costing: 'truck', costing_options: { truck: { shortest: true, weight: 38, length: 16.5, width: 2.55, height: 4, axle_load: 10, exclude_ferries: true, use_ferry: 0 } }, units: 'kilometers', language: 'ru-RU', directions_type: 'none' })
+        body: JSON.stringify({ locations: [{ lat: origin.lat, lon: origin.lon }, { lat: city.lat, lon: city.lon }], costing: 'truck', costing_options: { truck: { shortest: true, weight: 38, length: 16.5, width: 2.55, height: 4, axle_load: 10, use_ferry: 0 } }, units: 'kilometers', language: 'ru-RU', directions_type: 'none' })
       });
       if (revision !== requestRevision) return;
       if (response.status === 429) {
@@ -129,6 +129,8 @@
       if (body.error_code === 170 || body.error_code === 171 || body.error_code === 442 || /no (path|route)|disconnected/i.test(body.error || '')) throw new Error('Сервис не нашёл доступную дорогу между этими точками для заданного грузовика. Проверьте точки и направление на картах.');
       if (!response.ok || body.error) throw new Error(`Сервис не смог рассчитать маршрут${body.error_code ? ' (код ' + body.error_code + ')' : ''}. Попробуйте позже или откройте это направление на картах.`);
       if (body.trip?.summary?.has_ferry === true || body.trip?.legs?.some(leg => leg.summary?.has_ferry === true)) throw new Error('Сервис включил паром в маршрут. Такой результат не подходит для выбранного грузовика. Километраж не подтверждён.');
+      const ferryFree = body.trip?.summary?.has_ferry === false || (Array.isArray(body.trip?.legs) && body.trip.legs.length > 0 && body.trip.legs.every(leg => leg.summary?.has_ferry === false));
+      if (!ferryFree) throw new Error('Сервис не подтвердил отсутствие паромов на всём маршруте. Километраж не показан. Откройте направление на картах.');
       if (body.warnings?.length || body.trip?.warnings?.length) throw new Error('Сервис вернул предупреждение о параметрах расчёта. Соблюдение всех ограничений не подтверждено. Километраж не показан. Откройте направление на картах.');
       const km = body.trip?.summary?.length;
       if (body.trip?.status !== 0 || body.trip?.units !== 'kilometers' || !Number.isFinite(km) || km < 0) throw new Error('Сервис вернул неполный результат. Километраж не подтверждён. Попробуйте позже.');
